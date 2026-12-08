@@ -332,6 +332,13 @@ public class RepairItemTransaction extends InventoryTransaction {
             }
         }
 
+        if (this.outputItem.getCount() != this.inputItem.getCount() && !this.isMapRecipe()) {
+            if (Nukkit.DEBUG > 1) {
+                source.getServer().getLogger().debug("failed: output count " + this.outputItem.getCount() + " != " + this.inputItem.getCount());
+            }
+            return false;
+        }
+
         int renameCost = 0;
         if (!this.inputItem.getCustomName().equals(this.outputItem.getCustomName())) {
             if (this.outputItem.getCustomName().length() > 30) {

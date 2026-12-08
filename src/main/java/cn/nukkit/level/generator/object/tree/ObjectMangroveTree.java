@@ -87,14 +87,14 @@ public class ObjectMangroveTree extends ObjectTree {
             NukkitRandom random
     ) {
 
-        int start = random.nextRange(1,4);
+        int start = random.nextRange(1, 4);
 
         int cx = x;
         int cy = y + start;
         int cz = z;
 
 
-        int length = random.nextRange(1,4);
+        int length = random.nextRange(1, 4);
 
         int axisMeta = 0;
         switch (direction.getAxis()) {

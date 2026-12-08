@@ -16,7 +16,7 @@ public class EndTag extends Tag {
     }
 
     @Override
-    void write(NBTOutputStream dos) throws IOException {
+    public void write(NBTOutputStream dos) throws IOException {
     }
 
     @Override

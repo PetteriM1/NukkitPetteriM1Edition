@@ -20,7 +20,9 @@ public class MapInfoRequestPacket extends DataPacket {
     @Override
     public void decode() {
         mapId = this.getEntityUniqueId();
-        this.getLInt(); // pixels count
+        if (protocol > ProtocolInfo.v1_19_20) {
+            this.getLInt(); // pixels count
+        }
     }
 
     @Override

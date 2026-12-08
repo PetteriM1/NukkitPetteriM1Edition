@@ -149,14 +149,21 @@ public class NBTInputStream implements DataInput, AutoCloseable {
     }
 
     @Override
-    @Deprecated
+    @SuppressWarnings("deprecation")
     public String readLine() throws IOException {
         return this.stream.readLine();
     }
 
     @Override
     public String readUTF() throws IOException {
+        return readUTF(-1);
+    }
+
+    public String readUTF(int maxLen) throws IOException {
         int length = this.network ? (int) VarInt.readUnsignedVarInt(this.stream) : this.readUnsignedShort();
+        if (maxLen > 0 && length > maxLen) {
+            throw new RuntimeException("Input too long! " + length);
+        }
 
         if (this.isReadSafely() && length > 64) {
             ByteArrayList list = new ByteArrayList(64);

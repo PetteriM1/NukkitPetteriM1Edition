@@ -36,6 +36,7 @@ public enum PersonaPieceType {
     CAPES("capes", "persona_capes"),
     CLASSIC_SKIN("classicskin", "persona_classic_skin"),
     EMOTE("emote", "persona_emote"),
+    //COCO("coco", "persona_coco"),
     UNSUPPORTED("unsupported", "unsupported");
 
     @Getter
@@ -43,6 +44,7 @@ public enum PersonaPieceType {
     private final String type;
 
     private static final Map<String, PersonaPieceType> serializeNames = new HashMap<>(values().length * 2, 1);
+
     static {
         for (PersonaPieceType value : values()) {
             serializeNames.put(value.serializeName, value);

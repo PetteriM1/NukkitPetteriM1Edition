@@ -8,6 +8,7 @@ public class AnvilDamagePacket extends DataPacket {
 
     public static final byte NETWORK_ID = ProtocolInfo.ANVIL_DAMAGE_PACKET;
 
+    public int damage;
     public int x;
     public int y;
     public int z;
@@ -19,7 +20,10 @@ public class AnvilDamagePacket extends DataPacket {
 
     @Override
     public void decode() {
-        BlockVector3 vec = this.getBlockVector3();
+        if (protocol < ProtocolInfo.v1_26_40) {
+            this.damage = this.getByte();
+        }
+        BlockVector3 vec = this.getBlockVector3(protocol);
         this.x = vec.x;
         this.y = vec.y;
         this.z = vec.z;

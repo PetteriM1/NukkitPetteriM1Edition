@@ -13,6 +13,7 @@ public class NetworkSettingsPacket extends DataPacket {
     public boolean clientThrottleEnabled;
     public byte clientThrottleThreshold;
     public float clientThrottleScalar;
+    public byte sctpRecoveryProfile = 1; // Default|Fast|Balanced
 
     @Override
     public byte pid() {
@@ -24,9 +25,14 @@ public class NetworkSettingsPacket extends DataPacket {
         this.reset();
         this.putLShort(this.compressionThreshold);
         this.putLShort(this.compressionAlgorithm.ordinal());
-        this.putBoolean(this.clientThrottleEnabled);
-        this.putByte(this.clientThrottleThreshold);
-        this.putLFloat(this.clientThrottleScalar);
+        if (protocol >= ProtocolInfo.v1_19_30) {
+            this.putBoolean(this.clientThrottleEnabled);
+            this.putByte(this.clientThrottleThreshold);
+            this.putLFloat(this.clientThrottleScalar);
+        }
+        if (protocol >= ProtocolInfo.v1_26_70) {
+            this.putByte(this.sctpRecoveryProfile);
+        }
     }
 
     @Override

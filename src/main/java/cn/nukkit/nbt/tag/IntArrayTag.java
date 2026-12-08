@@ -21,7 +21,7 @@ public class IntArrayTag extends Tag {
     }
 
     @Override
-    void write(NBTOutputStream dos) throws IOException {
+    public void write(NBTOutputStream dos) throws IOException {
         dos.writeInt(data.length);
         for (int aData : data) {
             dos.writeInt(aData);

@@ -41,12 +41,14 @@ public class MovePlayerPacket extends DataPacket {
         this.onGround = this.getBoolean();
         this.ridingEid = this.getEntityRuntimeId();
 
-        if (this.getBoolean()) {
+        if ((protocol >= ProtocolInfo.v1_26_40 && this.getBoolean()) || (protocol < ProtocolInfo.v1_26_40 && this.mode == MODE_TELEPORT)) {
             this.teleportCause = this.getLInt();
             this.teleportItem = this.getLInt();
         }
 
-        this.frame = this.getUnsignedVarLong();
+        if (protocol >= ProtocolInfo.v1_16_100) {
+            this.frame = this.getUnsignedVarLong();
+        }
     }
 
     @Override
@@ -62,14 +64,18 @@ public class MovePlayerPacket extends DataPacket {
         this.putEntityRuntimeId(this.ridingEid);
 
         if (this.mode == MODE_TELEPORT) {
-            this.putBoolean(true); // optional present
+            if (protocol >= ProtocolInfo.v1_26_40) {
+                this.putBoolean(true); // optional present
+            }
             this.putLInt(this.teleportCause);
             this.putLInt(this.teleportItem);
-        } else {
+        } else if (protocol >= ProtocolInfo.v1_26_40) {
             this.putBoolean(false); // optional not present
         }
 
-        this.putUnsignedVarLong(this.frame);
+        if (protocol >= ProtocolInfo.v1_16_100) {
+            this.putUnsignedVarLong(this.frame);
+        }
     }
 
     @Override

@@ -214,6 +214,7 @@ public class CraftingTransaction extends InventoryTransaction {
         return false;
     }
 
+
     @Override
     public void addAction(InventoryAction action) {
         if (!(action instanceof CraftingTakeResultAction || action instanceof CraftingTransferMaterialAction || action instanceof SlotChangeAction)) {

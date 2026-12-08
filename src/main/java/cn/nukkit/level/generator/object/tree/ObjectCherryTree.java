@@ -202,10 +202,10 @@ public class ObjectCherryTree extends ObjectTree {
 
             return wide
                     ? corner
-                      || (localX + localZ > range * 2 - 2
-                          && random.nextFloat() < 0.33333334f)
+                    || (localX + localZ > range * 2 - 2
+                    && random.nextFloat() < 0.33333334f)
                     : corner
-                      && random.nextFloat() < 0.33333334f;
+                    && random.nextFloat() < 0.33333334f;
         }
     }
 

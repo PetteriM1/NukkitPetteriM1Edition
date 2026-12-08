@@ -41,6 +41,27 @@ public class ClientboundMapItemDataPacket extends DataPacket {
     public static final int DECORATIONS_UPDATE = 0x04;
     public static final int ENTITIES_UPDATE = 0x08;
 
+    public static class MapDecorator {
+        public byte rotation;
+        public byte icon;
+        public byte offsetX;
+        public byte offsetZ;
+        public String label;
+        public Color color;
+    }
+
+    public static class MapTrackedObject {
+        public static final int TYPE_ENTITY = 0;
+        public static final int TYPE_BLOCK = 1;
+
+        public int type;
+        public long entityUniqueId;
+
+        public int x;
+        public int y;
+        public int z;
+    }
+
     @Override
     public byte pid() {
         return NETWORK_ID;
@@ -55,6 +76,87 @@ public class ClientboundMapItemDataPacket extends DataPacket {
     public void encode() {
         this.reset();
         this.putEntityUniqueId(mapId);
+
+        if (protocol < ProtocolInfo.v1_26_40) {
+            int update = 0;
+            if (eids.length > 0) {
+                update |= ENTITIES_UPDATE;
+            }
+            if (decorators.length > 0 || trackedEntities.length > 0) {
+                update |= DECORATIONS_UPDATE;
+            }
+
+            if (image != null || colors.length > 0) {
+                update |= TEXTURE_UPDATE;
+            }
+
+            this.putUnsignedVarInt(update);
+            this.putByte(this.dimensionId);
+            this.putBoolean(this.isLocked);
+
+            if (protocol >= ProtocolInfo.v1_19_20) {
+                this.putSignedBlockPosition(this.origin);
+            }
+
+            if ((update & ENTITIES_UPDATE) != 0) {
+                this.putUnsignedVarInt(eids.length);
+                for (long eid : eids) {
+                    this.putEntityUniqueId(eid);
+                }
+            }
+            if ((update & (ENTITIES_UPDATE | TEXTURE_UPDATE | DECORATIONS_UPDATE)) != 0) {
+                this.putByte(this.scale);
+            }
+
+            if ((update & DECORATIONS_UPDATE) != 0) {
+                this.putUnsignedVarInt(trackedEntities.length);
+                for (MapTrackedObject object : trackedEntities) {
+                    this.putLInt(object.type);
+                    if (object.type == MapTrackedObject.TYPE_BLOCK) {
+                        this.putBlockVector3(protocol, object.x, object.y, object.z);
+                    } else if (object.type == MapTrackedObject.TYPE_ENTITY) {
+                        this.putEntityUniqueId(object.entityUniqueId);
+                    } else {
+                        throw new IllegalArgumentException("Unknown map object type " + object.type);
+                    }
+                }
+
+                this.putUnsignedVarInt(decorators.length);
+
+                for (MapDecorator decorator : decorators) {
+                    this.putByte(decorator.icon);
+                    this.putByte(decorator.rotation);
+                    this.putByte(decorator.offsetX);
+                    this.putByte(decorator.offsetZ);
+                    this.putString(decorator.label);
+                    this.putUnsignedVarInt(decorator.color.getRGB()); //toABGR?
+                }
+            }
+
+            if ((update & TEXTURE_UPDATE) != 0) {
+                this.putVarInt(width);
+                this.putVarInt(height);
+                this.putVarInt(offsetX);
+                this.putVarInt(offsetZ);
+
+                this.putUnsignedVarInt((long) width * height);
+
+                if (image != null) {
+                    for (int y = 0; y < width; y++) {
+                        for (int x = 0; x < height; x++) {
+                            this.putUnsignedVarInt(Utils.toABGR(this.image.getRGB(x, y)));
+                        }
+                    }
+
+                    image.flush();
+                } else {
+                    for (int color : colors) {
+                        this.putUnsignedVarInt(color);
+                    }
+                }
+            }
+            return;
+        }
 
         this.putByte(this.dimensionId);
         this.putBoolean(this.isLocked);
@@ -86,7 +188,7 @@ public class ClientboundMapItemDataPacket extends DataPacket {
                 } else if (object.type == MapTrackedObject.TYPE_BLOCK) {
                     this.putBoolean(false);
                     this.putBoolean(true);
-                    this.putBlockVector3(object.x, object.y, object.z);
+                    this.putBlockVector3(protocol, object.x, object.y, object.z);
                 } else {
                     throw new IllegalArgumentException("Unknown map object type " + object.type);
                 }
@@ -151,26 +253,5 @@ public class ClientboundMapItemDataPacket extends DataPacket {
         } else {
             this.putBoolean(false);
         }
-    }
-
-    public static class MapDecorator {
-        public byte rotation;
-        public byte icon;
-        public byte offsetX;
-        public byte offsetZ;
-        public String label;
-        public Color color;
-    }
-
-    public static class MapTrackedObject {
-        public static final int TYPE_ENTITY = 0;
-        public static final int TYPE_BLOCK = 1;
-
-        public int type;
-        public long entityUniqueId;
-
-        public int x;
-        public int y;
-        public int z;
     }
 }

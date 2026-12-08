@@ -48,6 +48,10 @@ public class MoveEntityDeltaPacket extends DataPacket {
         this.reset();
         this.putEntityRuntimeId(this.eid);
 
+        if (protocol < ProtocolInfo.v1_26_40) {
+            this.putByte((byte) flags);
+        }
+
         putCoordinate(FLAG_HAS_X, this.x);
         putCoordinate(FLAG_HAS_Y, this.y);
         putCoordinate(FLAG_HAS_Z, this.z);
@@ -55,19 +59,30 @@ public class MoveEntityDeltaPacket extends DataPacket {
         putRotation(FLAG_HAS_HEAD_YAW, this.headYawDelta);
         putRotation(FLAG_HAS_PITCH, this.pitchDelta);
 
-        this.putBoolean(this.onGround);
-        this.putBoolean(this.forceMove);
-        this.putBoolean(this.forceMoveLocalEntity);
-        this.putBoolean(this.forceCompletion);
+        if (protocol >= ProtocolInfo.v1_26_40) {
+            this.putBoolean(this.onGround);
+            this.putBoolean(this.forceMove);
+            this.putBoolean(this.forceMoveLocalEntity);
+            this.putBoolean(this.forceCompletion);
 
-        this.putUnsignedVarLong(this.ticks);
+            if (protocol >= ProtocolInfo.v1_26_50_27) {
+                this.putUnsignedVarLong(this.ticks);
+            }
+        }
     }
 
     private void putCoordinate(int flag, float value) {
         if ((flags & flag) != 0) {
-            this.putBoolean(true);
-            this.putLFloat(value);
-        } else {
+            if (protocol >= ProtocolInfo.v1_26_40) {
+                this.putBoolean(true);
+            }
+
+            if (protocol < ProtocolInfo.v1_16_100) {
+                this.putVarInt((int) value);
+            } else {
+                this.putLFloat(value);
+            }
+        } else if (protocol >= ProtocolInfo.v1_26_40) {
             this.putBoolean(false);
         }
     }

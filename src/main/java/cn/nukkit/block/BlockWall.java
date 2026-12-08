@@ -1,6 +1,7 @@
 package cn.nukkit.block;
 
 import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.block.custom.properties.BlockProperties;
 import cn.nukkit.block.custom.properties.BlockProperty;
 import cn.nukkit.block.custom.properties.EnumBlockProperty;
@@ -62,6 +63,52 @@ public class BlockWall extends BlockTransparentMeta implements BlockPropertiesHe
 
     public BlockWall(int meta) {
         super(meta);
+    }
+
+    public enum WallType {
+        COBBLESTONE("Cobblestone", BlockColor.STONE_BLOCK_COLOR),
+        MOSSY_COBBLESTONE("Mossy Cobblestone", BlockColor.STONE_BLOCK_COLOR),
+        GRANITE("Granite", BlockColor.DIRT_BLOCK_COLOR),
+        DIORITE("Diorite", BlockColor.QUARTZ_BLOCK_COLOR),
+        ANDESITE("Andesite", BlockColor.STONE_BLOCK_COLOR),
+        SANDSTONE("Sandstone", BlockColor.SAND_BLOCK_COLOR),
+        BRICK("Brick", BlockColor.RED_BLOCK_COLOR),
+        STONE_BRICK("Stone Brick", BlockColor.STONE_BLOCK_COLOR),
+        MOSSY_STONE_BRICK("Mossy Stone Brick", BlockColor.STONE_BLOCK_COLOR),
+        NETHER_BRICK("Nether Brick", BlockColor.NETHERRACK_BLOCK_COLOR),
+        END_BRICK("End Stone Brick", BlockColor.SAND_BLOCK_COLOR),
+        PRISMARINE("Prismarine", BlockColor.CYAN_BLOCK_COLOR),
+        RED_SANDSTONE("Red Sandstone", BlockColor.ORANGE_BLOCK_COLOR),
+        RED_NETHER_BRICK("Red Nether Brick", BlockColor.NETHERRACK_BLOCK_COLOR);
+
+        private static final WallType[] VALUES = values();
+
+        private final BlockColor color;
+        private final String typeName;
+        private final String identifier;
+
+        WallType(String name, BlockColor color) {
+            this.color = color;
+            this.typeName = name + " Wall";
+            this.identifier = "minecraft:" + name.toLowerCase(Locale.ROOT).replace(' ', '_') + "_wall";
+        }
+
+        public static WallType fromMeta(int meta) {
+            int type = meta & 0xF;
+            return type < VALUES.length ? VALUES[type] : COBBLESTONE;
+        }
+
+        public String getIdentifier() {
+            return this.identifier;
+        }
+
+        public BlockColor getColor() {
+            return this.color;
+        }
+
+        public String getTypeName() {
+            return this.typeName;
+        }
     }
 
     @Override
@@ -371,6 +418,17 @@ public class BlockWall extends BlockTransparentMeta implements BlockPropertiesHe
 
     @Override
     protected AxisAlignedBB recalculateBoundingBox() {
+        if (Thread.currentThread() != Server.getInstance().getPrimaryThread()) {
+            return new SimpleAxisAlignedBB(
+                    this.x + 1,
+                    this.y,
+                    this.z + 1,
+                    this.x + 1,
+                    this.y + 1.5,
+                    this.z + 1
+            ); // Hack: Fix asynchronous calls (mob AI) causing issues by trying to load chunks
+        }
+
         boolean configured = this.isWallPost() || this.hasConnections();
 
         boolean north = configured ? this.isConnected(BlockFace.NORTH) : this.canConnect(this.getSide(BlockFace.NORTH));
@@ -457,51 +515,5 @@ public class BlockWall extends BlockTransparentMeta implements BlockPropertiesHe
         BlockFace.Axis axis = vector.x != 0 ? BlockFace.Axis.X : vector.z != 0 ? BlockFace.Axis.Z : BlockFace.Axis.Y;
         double direction = axis == BlockFace.Axis.X ? vector.x : axis == BlockFace.Axis.Y ? vector.y : vector.z;
         return BlockFace.fromAxis(direction < 0 ? BlockFace.AxisDirection.NEGATIVE : BlockFace.AxisDirection.POSITIVE, axis);
-    }
-
-    public enum WallType {
-        COBBLESTONE("Cobblestone", BlockColor.STONE_BLOCK_COLOR),
-        MOSSY_COBBLESTONE("Mossy Cobblestone", BlockColor.STONE_BLOCK_COLOR),
-        GRANITE("Granite", BlockColor.DIRT_BLOCK_COLOR),
-        DIORITE("Diorite", BlockColor.QUARTZ_BLOCK_COLOR),
-        ANDESITE("Andesite", BlockColor.STONE_BLOCK_COLOR),
-        SANDSTONE("Sandstone", BlockColor.SAND_BLOCK_COLOR),
-        BRICK("Brick", BlockColor.RED_BLOCK_COLOR),
-        STONE_BRICK("Stone Brick", BlockColor.STONE_BLOCK_COLOR),
-        MOSSY_STONE_BRICK("Mossy Stone Brick", BlockColor.STONE_BLOCK_COLOR),
-        NETHER_BRICK("Nether Brick", BlockColor.NETHERRACK_BLOCK_COLOR),
-        END_BRICK("End Stone Brick", BlockColor.SAND_BLOCK_COLOR),
-        PRISMARINE("Prismarine", BlockColor.CYAN_BLOCK_COLOR),
-        RED_SANDSTONE("Red Sandstone", BlockColor.ORANGE_BLOCK_COLOR),
-        RED_NETHER_BRICK("Red Nether Brick", BlockColor.NETHERRACK_BLOCK_COLOR);
-
-        private static final WallType[] VALUES = values();
-
-        private final BlockColor color;
-        private final String typeName;
-        private final String identifier;
-
-        WallType(String name, BlockColor color) {
-            this.color = color;
-            this.typeName = name + " Wall";
-            this.identifier = "minecraft:" + name.toLowerCase(Locale.ROOT).replace(' ', '_') + "_wall";
-        }
-
-        public static WallType fromMeta(int meta) {
-            int type = meta & 0xF;
-            return type < VALUES.length ? VALUES[type] : COBBLESTONE;
-        }
-
-        public String getIdentifier() {
-            return this.identifier;
-        }
-
-        public BlockColor getColor() {
-            return this.color;
-        }
-
-        public String getTypeName() {
-            return this.typeName;
-        }
     }
 }

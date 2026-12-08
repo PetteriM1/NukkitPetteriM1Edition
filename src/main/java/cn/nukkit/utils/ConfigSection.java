@@ -19,7 +19,7 @@ public class ConfigSection extends LinkedHashMap<String, Object> {
     /**
      * Constructor of ConfigSection that contains initial key/value data
      *
-     * @param key key
+     * @param key   key
      * @param value value
      */
     public ConfigSection(String key, Object value) {
@@ -42,11 +42,11 @@ public class ConfigSection extends LinkedHashMap<String, Object> {
         if (map == null || map.isEmpty()) return;
         for (Map.Entry<String, Object> entry : map.entrySet()) {
             if (entry.getValue() instanceof Map) {
-                super.put(entry.getKey(), new ConfigSection((Map<String, Object>) entry.getValue()));
+                super.put(String.valueOf(entry.getKey()), new ConfigSection((Map<String, Object>) entry.getValue()));
             } else if (entry.getValue() instanceof List) {
-                super.put(entry.getKey(), parseList((List) entry.getValue()));
+                super.put(String.valueOf(entry.getKey()), parseList((List) entry.getValue()));
             } else {
-                super.put(entry.getKey(), entry.getValue());
+                super.put(String.valueOf(entry.getKey()), entry.getValue());
             }
         }
     }
@@ -95,7 +95,7 @@ public class ConfigSection extends LinkedHashMap<String, Object> {
     /**
      * Get object by key. If section does not contain value, return default value
      *
-     * @param key key
+     * @param key          key
      * @param defaultValue default value
      * @return object by key or default value
      */
@@ -116,7 +116,7 @@ public class ConfigSection extends LinkedHashMap<String, Object> {
     /**
      * Store value into config section
      *
-     * @param key key
+     * @param key   key
      * @param value value
      */
     public void set(String key, Object value) {
@@ -667,7 +667,7 @@ public class ConfigSection extends LinkedHashMap<String, Object> {
     /**
      * Check existence of config section element
      *
-     * @param key key
+     * @param key        key
      * @param ignoreCase ignore case
      * @return existence of config section element
      */

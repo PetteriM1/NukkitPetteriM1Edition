@@ -5,10 +5,7 @@ import cn.nukkit.nbt.stream.NBTOutputStream;
 
 import java.io.IOException;
 import java.io.PrintStream;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.StringJoiner;
+import java.util.*;
 
 public class ListTag<T extends Tag> extends Tag {
 
@@ -25,7 +22,7 @@ public class ListTag<T extends Tag> extends Tag {
     }
 
     @Override
-    void write(NBTOutputStream dos) throws IOException {
+    public void write(NBTOutputStream dos) throws IOException {
         if (!list.isEmpty()) type = list.get(0).getId();
         else type = 1;
 

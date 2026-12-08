@@ -19,6 +19,7 @@ public class JigsawStructureDataPacket extends DataPacket {
 
     static {
         JigsawStructureDataPacket pk = new JigsawStructureDataPacket();
+        pk.protocol = ProtocolInfo.v1_21_120;
 
         try {
             pk.tag = NBTIO.writeNetwork(new CompoundTag("")
@@ -34,7 +35,7 @@ public class JigsawStructureDataPacket extends DataPacket {
         CACHED_PACKET = pk.compress(Deflater.BEST_COMPRESSION);
     }
 
-    public static BatchPacket getCachedPacket() {
+    public static BatchPacket getCachedPacket(int protocol) {
         return CACHED_PACKET;
     }
 

@@ -1,5 +1,6 @@
 package cn.nukkit.level.format.leveldb.structure;
 
+import cn.nukkit.Server;
 import cn.nukkit.level.format.leveldb.LevelDBProvider;
 import cn.nukkit.level.format.leveldb.serializer.ChunkDataLoader;
 import cn.nukkit.level.util.PalettedBlockStorage;
@@ -140,7 +141,7 @@ public class ChunkBuilder {
         }
 
         this.chunkDataLoaders.forEach(loader -> loader.initChunk(chunk, this.provider));
-        if (this.dirty) {
+        if (this.dirty && !Server.getInstance().suomiCraftPEMode()) {
             chunk.setChanged();
         }
         return chunk;

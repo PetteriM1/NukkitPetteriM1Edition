@@ -10,11 +10,6 @@ import lombok.Getter;
 public class SmithItemEvent extends InventoryEvent implements Cancellable {
 
     private static final HandlerList handlers = new HandlerList();
-
-    public static HandlerList getHandlers() {
-        return handlers;
-    }
-
     @Getter
     private final Item oldItem;
     @Getter
@@ -25,7 +20,6 @@ public class SmithItemEvent extends InventoryEvent implements Cancellable {
     private final Item templateItem;
     @Getter
     private final Player player;
-
     public SmithItemEvent(SmithingInventory inventory, Item oldItem, Item newItem, Item materialItem, Item templateItem, Player player) {
         super(inventory);
         this.oldItem = oldItem;
@@ -33,5 +27,9 @@ public class SmithItemEvent extends InventoryEvent implements Cancellable {
         this.materialItem = materialItem;
         this.templateItem = templateItem;
         this.player = player;
+    }
+
+    public static HandlerList getHandlers() {
+        return handlers;
     }
 }

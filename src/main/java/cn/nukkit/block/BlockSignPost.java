@@ -15,6 +15,7 @@ import cn.nukkit.nbt.tag.CompoundTag;
 import cn.nukkit.nbt.tag.Tag;
 import cn.nukkit.network.protocol.LevelEventPacket;
 import cn.nukkit.network.protocol.OpenSignPacket;
+import cn.nukkit.network.protocol.ProtocolInfo;
 import cn.nukkit.utils.BlockColor;
 import cn.nukkit.utils.Faceable;
 
@@ -105,7 +106,7 @@ public class BlockSignPost extends BlockTransparentMeta implements Faceable {
 
             BlockEntity.createBlockEntity(BlockEntity.SIGN, this.getChunk(), nbt);
 
-            if (player != null) {
+            if (player != null && player.protocol >= ProtocolInfo.v1_19_80) {
                 OpenSignPacket pk = new OpenSignPacket();
                 pk.position = this.asBlockVector3();
                 pk.frontSide = true;
